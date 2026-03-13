@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Portfolio interactif en 3D avec Babylon.js.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="icon" href="flavicon.ico" type="image/x-icon">
+  <title>Model Viewer | Stickers</title>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&family=Special+Gothic+Expanded+One&display=swap');
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Raleway', sans-serif;
+    position: relative;
+     touch-action: manipulation;
+  overscroll-behavior: none;
+  }
+
+  #renderCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  #buttonSection {
+  position: absolute;
+  top: 20px;
+  right: 150px;
+  width: 300px;
+  
+  background-color: rgba(29, 29, 29, 0.568);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.model-button {
+  font-family: 'Raleway', sans-serif;
+  font-weight: 700;
+  height: 100%;
+  padding: 12px 10px;
+  background: linear-gradient(145deg, #f1f1f1, #ffffff);
+  color: rgb(0, 0, 0);
+  border: none;
+  border-radius: 8px;
+  font-size: 20px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.model-button:hover {
+  background-color: #0f273f;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+  transform: scale(1.03);
+}
+
+@media (max-width: 768px) {
+  #buttonSection {
+    position: fixed;
+    bottom: 0;
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 10px;
+    border-radius: 0;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(5px);
+  }
+
+  .model-button {
+    flex: 0 0 auto;
+    min-width: 100px;
+    font-size: 13px;
+    padding: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 6px;
+  }
+}
+#helpBtn {
+  position: fixed;
+  width: 56px;
+  height: 56px;
+  bottom: 20px;
+  left: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: background-color 0.3s ease;
+  user-select: none;
+}
+
+#helpBtn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 768px) {
+  #helpBtn {
+    top: 20px;
+    right: 20px;
+    bottom: auto;
+    left: auto;
+    font-size: 24px;
+    width: 48px;
+    height: 48px;
+  }
+}
+#likeSection {
+  position: absolute;
+  top: 150px;
+  left: 20px;
+  z-index: 20;
+}
+
+#likeBtn {
+  width: 56px;
+  height: 56px;
+  font-size: 28px;
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, background-color 0.3s ease;
+}
+
+#likeBtn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+#likeBtn:disabled {
+  background: rgba(255, 255, 255, 0.05);
+  color: #888;
+  cursor: not-allowed;
+  transform: none;
+}
+#introMessage {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 24px;
+  padding: 20px 30px;
+  border-radius: 12px;
+  font-family: 'Raleway', sans-serif;
+  z-index: 9999;
+  opacity: 1;
+  transition: opacity 1s ease-out;
+}
+
+#copyrightFooter {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 14px;
+  font-family: 'Raleway', sans-serif;
+  background: rgba(0,0,0,0.5);
+  padding: 6px 12px;
+  border-radius: 8px;
+  z-index: 999;
+  pointer-events: none; /* Important pour ne pas bloquer les clics dessous */
+}
+
+@media (max-width: 768px) {
+  #copyrightFooter {
+    bottom: 70px; /* Décalage au-dessus de la barre #buttonSection */
+    font-size: 12px;
+  }
+}
+
+
+
+</style>
+
+</head>
+
+<body>
+
+  <canvas id="renderCanvas"></canvas>
+  <div id="introMessage">
+    🗳️ Vote pour ton sticker préféré avec le bouton ❤️!
+  </div>
+  <div id="buttonSection">
+    <button class="model-button" onclick="loadModel(scene, 'chien.glb')">Chien bizarre</button>
+    <button class="model-button" onclick="loadModel(scene, 'pepper.glb')">Hot pepper</button>
+    <button class="model-button" onclick="loadModel(scene, 'pizza_boy_.glb')">Pizza Guy</button>
+    <button class="model-button" onclick="loadModel(scene, 'main.glb')">La main</button>
+    <button class="model-button" onclick="loadModel(scene, 'cactus.glb')">Cactus</button>
+    <button class="model-button" onclick="loadModel(scene, 'requin.glb')">Requin</button>
+    <button class="model-button" onclick="loadModel(scene, 'Frog.glb')">Qwa-qwa</button>
+    <button class="model-button" onclick="loadModel(scene, 'nuage.glb')">Nuage</button>
+    <button class="model-button" onclick="loadModel(scene, 'post_it.glb')">Monstre du post-it</button>
+    <button class="model-button" onclick="loadModel(scene, 'poisson.glb')">Poiscaille</button>
+    <button class="model-button" onclick="loadModel(scene, 'BLU.glb')">???</button>
+    <button class="model-button" onclick="loadModel(scene, 'bulbi.glb')">Grenouille? Salamandre? Bulbizarre?</button>
+    <button class="model-button" onclick="loadModel(scene, 'noel.glb')">Esprit de Noël</button>
+
+
+  </div>
+  <div id="modelInfo" style="position: absolute; top: 10px; left: 20px; color: white; font-family: 'Raleway', sans-serif; z-index: 20; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; max-width: 300px;">
+    <h2 id="modelName">Nom du modèle</h2>
+    <p id="modelAuthor">Auteur : --</p>
+    
+    </div>
+<div id="likeSection">
+  <button id="likeBtn" title="Like" aria-label="J'aime ❤️">
+    ❤️
+  </button>
+</div>
+
+<button id="helpBtn" title="Aide" aria-label="Bouton d'aide">?</button>
+
+<div id="helpPopup" style="
+  display: none;
+  position: absolute;
+  top: 250px;
+  left: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  z-index: 100;
+  font-size: 20px;
+  line-height: 1.5;
+  font-family: 'Raleway', sans-serif;
+  max-width: 400px;
+">
+  <strong>Comment utiliser ?</strong><br><br>
+  Touchez un des boutons pour afficher le sticker associé.<br>
+  Faites-le pivoter avec votre doigt ou la souris.<br><br>
+  Appuyez à nouveau sur le bouton "?" pour fermer cette fênetre.
+</div>
+<script>
+  const helpBtn = document.getElementById('helpBtn');
+  const helpPopup = document.getElementById('helpPopup');
+
+  helpBtn.addEventListener('click', () => {
+    helpPopup.style.display = helpPopup.style.display === 'none' ? 'block' : 'none';
+  });
+  window.addEventListener('load', () => {
+    const intro = document.getElementById('introMessage');
+    setTimeout(() => {
+      intro.style.opacity = '0';
+      setTimeout(() => intro.remove(), 1000); 
+    }, 2500); 
+  });
+</script>
+
+
+  <script src="app.js"></script>
+<footer id="copyrightFooter">
+  © 2025 Loïc Hervet. Tous droits réservés.
+</footer>
+</body>
+
+</html>
